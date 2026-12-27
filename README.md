@@ -22,11 +22,14 @@ A ready-to-run full-stack project for citizen-led freshwater pollution observati
 
 Keep the terminal running while you use the website.
 
+<<<<<<< HEAD
 ### Administrator Login
 
 Administrator access is restricted.
 Authorized administrators can log in using credentials configured through the deployment environment variables.
 
+=======
+>>>>>>> bd3a127 (Remove demo admin credentials)
 ## Citizen account
 Create a normal account from the registration screen. Citizen accounts can submit observations, upload one image per report (JPG/PNG/WEBP, max 5 MB), browse reports, comment on reports, edit their profile and delete their own reports.
 
