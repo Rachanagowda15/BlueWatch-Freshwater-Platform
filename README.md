@@ -22,11 +22,10 @@ A ready-to-run full-stack project for citizen-led freshwater pollution observati
 
 Keep the terminal running while you use the website.
 
-## Demo administrator
-- Email: `admin@freshwater.local`
-- Password: `Admin@12345`
+### Administrator Login
 
-Sign in with these credentials to access the Admin Panel. Change the password/session secret before any public deployment. Do not use the demo credentials on a public server.
+Administrator access is restricted.
+Authorized administrators can log in using credentials configured through the deployment environment variables.
 
 ## Citizen account
 Create a normal account from the registration screen. Citizen accounts can submit observations, upload one image per report (JPG/PNG/WEBP, max 5 MB), browse reports, comment on reports, edit their profile and delete their own reports.
