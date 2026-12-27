@@ -10,6 +10,15 @@ const fs = require("fs");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  (process.env.NODE_ENV === "production"
+    ? ""
+    : "local-development-session-secret");
+
+if (!SESSION_SECRET) {
+  throw new Error("SESSION_SECRET must be set in production.");
+}
 const ROOT = __dirname;
 
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
@@ -25,10 +34,15 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
-  secret: process.env.SESSION_SECRET || "replace-this-session-secret-before-deployment",
+  secret: SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 1000 * 60 * 60 * 8 }
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 1000 * 60 * 60 * 8
+  }
 }));
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 80, standardHeaders: true, legacyHeaders: false }));
 
