@@ -9,9 +9,17 @@ const fs = require("fs");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
 const ROOT = __dirname;
-const DB_FILE = path.join(ROOT, "data", "db.json");
-const UPLOAD_DIR = path.join(ROOT, "uploads");
+
+const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
+const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(ROOT, "uploads");
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+const DB_FILE = path.join(DATA_DIR, "db.json");
+
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "1mb" }));
@@ -72,16 +80,36 @@ function admin(req, res, next) {
 }
 function id(prefix) { return prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase(); }
 
+
 async function seedAdmin() {
-  if (!db.users.some(u => u.email === "admin@freshwater.local")) {
+  const adminEmail = process.env.ADMIN_EMAIL ||
+    (process.env.NODE_ENV === "production" ? "" : "admin@freshwater.local");
+
+  const adminPassword = process.env.ADMIN_PASSWORD ||
+    (process.env.NODE_ENV === "production" ? "" : "Admin@12345");
+
+  if (!adminEmail || !adminPassword) {
+    if (!db.users.some(u => u.role === "admin")) {
+      throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD before deployment.");
+    }
+    return;
+  }
+
+  if (!db.users.some(u => u.email === adminEmail.toLowerCase())) {
     db.users.push({
-      id: id("USR"), name: "Platform Administrator", email: "admin@freshwater.local",
-      password: await bcrypt.hash("Admin@12345", 10), role: "admin",
-      location: "Bengaluru, Karnataka", createdAt: new Date().toISOString()
+      id: id("USR"),
+      name: "Platform Administrator",
+      email: adminEmail.toLowerCase().trim(),
+      password: await bcrypt.hash(adminPassword, 10),
+      role: "admin",
+      location: "Bengaluru, Karnataka",
+      createdAt: new Date().toISOString()
     });
+
     saveDB();
   }
 }
+
 seedAdmin();
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "Freshwater Health Platform" }));
